@@ -1,0 +1,13 @@
+#include <iostream>
+
+#include "include-private.h"
+
+
+int   main( int argc, char *argv[])
+{
+   (void) argc;
+   (void) argv;
+
+   std::cout << "VfL Bochum 1848" << std::endl;
+   return( 0);
+}

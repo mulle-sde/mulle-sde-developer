@@ -1,3 +1,12 @@
+---
+date: 2026-09-06
+updated: 2026-10-19
+role: verifier
+topic: testing
+member: quirks
+summary: Testing quirks: isolated test project, stale state and retest, direct mulle-test use, and why CC/CFLAGS overrides are ignored.
+keywords: test, quirks, golden, output, timeout, nondeterministic
+---
 <!-- Keywords: test, quirks, golden, output, timeout, nondeterministic -->
 
 # Testing quirks

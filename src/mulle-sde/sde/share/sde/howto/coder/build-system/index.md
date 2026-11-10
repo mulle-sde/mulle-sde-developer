@@ -1,3 +1,12 @@
+---
+date: 2026-10-19
+updated: 2026-10-19
+role: coder
+topic: build-system
+member: index
+summary: mulle-sde manages the build from beginning to end. Do not run `cmake` or edit build system files manually unless absolutely necessary.
+keywords: craft, build, run, check
+---
 # mulle-sde Build System Guidelines
 <!-- Keywords: craft, build, run, check -->
 

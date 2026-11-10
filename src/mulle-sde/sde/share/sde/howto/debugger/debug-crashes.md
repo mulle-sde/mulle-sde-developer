@@ -1,3 +1,12 @@
+---
+date: 2026-09-06
+updated: 2026-09-06
+role: debugger
+topic: debug-crashes
+member: index
+summary: **When code crashes: stacktrace first, fix second.**
+keywords: debug, debugging, crash, stacktrace
+---
 # mulle-sde Debug Crashes Guidelines
 <!-- Keywords: debug, debugging, crash, stacktrace -->
 

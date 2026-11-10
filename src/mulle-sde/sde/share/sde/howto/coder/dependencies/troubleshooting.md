@@ -1,3 +1,12 @@
+---
+date: 2026-09-06
+updated: 2026-09-06
+role: coder
+topic: dependencies
+member: troubleshooting
+summary: D depends on A, A depends on X, but D fails with "X_LIBRARY was not found".
+keywords: mulle-sde, dependency, transitive, propagation, library, link, missing, cmake, inherit, dependenciesandlibraries, no-cmake-inherit, downstream, indirect
+---
 # Troubleshooting Transitive Dependency Propagation
 <!-- Keywords: mulle-sde, dependency, transitive, propagation, library, link, missing, cmake, inherit, DependenciesAndLibraries, no-cmake-inherit, downstream, indirect -->
 

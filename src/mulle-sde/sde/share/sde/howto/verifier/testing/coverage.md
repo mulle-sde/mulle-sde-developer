@@ -1,3 +1,12 @@
+---
+date: 2026-09-06
+updated: 2026-09-06
+role: verifier
+topic: testing
+member: coverage
+summary: After a coverage run, clean again before going back to plain test runs.
+keywords: test, coverage, golden, ai, agent
+---
 # Improving Test Coverage with mulle-sde
 <!-- Keywords: test, coverage, golden, ai, agent -->
 

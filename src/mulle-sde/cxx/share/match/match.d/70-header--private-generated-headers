@@ -1,0 +1,4 @@
+# generated includes, private
+_*-include-private.h
+_*-import-private.h
+_*-provide-private.h

@@ -1,0 +1,17 @@
+{
+  "name": "mulle-opencode",
+  "version": "0.1.0",
+  "description": "opencode plugin that nudges agents toward mulle-sde's api/code/howto tools and surfaces the test-staleness rule.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.0.0"
+  }
+}

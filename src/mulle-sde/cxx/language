@@ -1,0 +1,16 @@
+# language;dialect;extensions
+#
+# C++ is a language, not a dialect. `LANGUAGES <|PROJECT_UPCASE_LANGUAGE|>`
+# expands to CXX, which is a first-class CMake language; there is no second
+# axis to distinguish, unlike ObjC (`c;objc`) where the language is C and the
+# dialect is the flavor.
+#
+# The dialect field is therefore empty on purpose. mulle-sde defaults
+# PROJECT_DIALECT to PROJECT_LANGUAGE (mulle-sde-project.sh:
+# PROJECT_DIALECT="${PROJECT_DIALECT:-${PROJECT_LANGUAGE}}"), so a cxx project
+# reports dialect `cxx`, and test/build extensions are looked up as cxx-*,
+# not as cpp-*.
+#
+# The extension list is independent of the dialect: cpp is the default source
+# suffix, and the rest are matched as alternatives.
+cxx;;cpp:cc:cxx:h:hpp:hh:hxx

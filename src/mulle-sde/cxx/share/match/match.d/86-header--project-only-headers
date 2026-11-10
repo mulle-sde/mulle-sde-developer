@@ -1,0 +1,5 @@
+# project only headers, not included anywhere and not exported
+
+*.inc
+*.ipp
+*.tpp

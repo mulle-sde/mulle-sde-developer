@@ -1,0 +1,7 @@
+# This is the fallback if patternfiles with smaller numbers fail.
+# `*.c` is here, so a C++ project can carry a few plain C files as well.
+
+*.cpp
+*.cc
+*.cxx
+*.c

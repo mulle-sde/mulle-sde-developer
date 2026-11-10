@@ -1,0 +1,8 @@
+#
+# c-cmake is a thin layer over mulle-sde/cmake: it adds Headers.cmake,
+# Sources.cmake, Resources.cmake and the reflect placeholders. The C++
+# CMakeLists.txt can be the stock one from mulle-sde/cmake, because
+# PROJECT_UPCASE_LANGUAGE is CXX (see the `language` file of the cxx
+# runtime extension).
+#
+mulle-sde/c-cmake;buildtool

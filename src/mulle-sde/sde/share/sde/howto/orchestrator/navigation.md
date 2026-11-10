@@ -1,3 +1,11 @@
+---
+date: 2026-09-06
+updated: 2026-09-06
+role: orchestrator
+topic: navigation
+member: index
+summary: Quick reference for navigating a codebase with `mulle-sde code` and `mulle-sde api`, plus the recommended lookup workflow.
+---
 # Navigating Codebases with mulle-sde
 
 ## Quick reference

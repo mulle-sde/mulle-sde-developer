@@ -1,3 +1,12 @@
+---
+date: 2026-09-06
+updated: 2026-09-06
+role: coder
+topic: dependencies
+member: index
+summary: Use `mulle-sde dependency add` for third-party dependencies and your own projects, and `mulle-sde library add` for system libraries.
+keywords: mulle-sde, sourcetree, dependency, craft, build, run
+---
 # mulle-sde Dependency and File Inclusion Guidelines
 <!-- Keywords: mulle-sde, sourcetree, dependency, craft, build, run -->
 

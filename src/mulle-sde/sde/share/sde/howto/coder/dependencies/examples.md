@@ -1,3 +1,12 @@
+---
+date: 2026-09-06
+updated: 2026-09-06
+role: coder
+topic: dependencies
+member: examples
+summary: Consult the dependency list and add the matching startup library for the stack you build on top of.
+keywords: mulle-sde, sourcetree, add, copy, dependency, library
+---
 # mulle-sde Dependency Addition Examples
 <!-- Keywords: mulle-sde, sourcetree, add, copy, dependency, library -->
 

@@ -1,3 +1,12 @@
+---
+date: 2026-09-06
+updated: 2026-09-06
+role: verifier
+topic: testing
+member: index
+summary: The `test` directory is an **isolated mulle-sde project**.
+keywords: test, run, testing, workflow, valgrind, coverage, golden, retest, vibecoding
+---
 # Testing
 <!-- Keywords: test, run, testing, workflow, valgrind, coverage, golden, retest, vibecoding -->
 
@@ -103,6 +112,23 @@ against the wrong CWD and gold the wrong test file.
 
 With vibecoding enabled, `*.tmp.stdout`, `*.tmp.stderr`, `*.tmp.ccerr`, and the
 test `.exe` stay around for inspection.
+
+## Testing executables
+
+When the project is an executable (no library), the tests run the already built
+executable (during craft) on data files and compare output. Nothing gets
+compiled.
+
+- Declare the test data-file extension;
+  mulle-sde -d test environment --scope project set PROJECT_TYPE none
+  mulle-sde -d test environment --scope project set PROJECT_LANGUAGE <ext>
+  mulle-sde -d test environment --scope project set PROJECT_EXTENSIONS <ext>
+
+- Name the executable that consumes these files:
+  mulle-sde -d test environment --scope global set MULLE_TEST_EXECUTABLE <product>
+  mulle-sde -d test environment --scope global set MULLE_SDE_CLEAN_DEFAULT <product>
+  mulle-sde -d test environment --scope global set MULLE_SDE_CLEAN_BEFORE_CRAFT YES
+
 
 ## Test structure
 

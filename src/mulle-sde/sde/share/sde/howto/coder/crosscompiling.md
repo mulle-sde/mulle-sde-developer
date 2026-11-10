@@ -1,3 +1,12 @@
+---
+date: 2026-09-06
+updated: 2026-09-06
+role: coder
+topic: crosscompiling
+member: index
+summary: Use `mulle-sde platform` to activate and deactivate cross-platform development.
+keywords: crosscompile, windows, linux
+---
 # mulle-sde Crosscompiling
 <!-- Keywords: crosscompile, windows, linux -->
 

@@ -1,3 +1,12 @@
+---
+date: 2026-09-06
+updated: 2026-09-06
+role: coder
+topic: dependencies
+member: advanced
+summary: Use `ADDICTION_DIR` for external preinstalled headers/libraries that should be searched but not built by mulle-craft.
+keywords: mulle-sde, dependency, addiction, tarball, archive, preload, craft
+---
 # mulle-sde Advanced Dependency Management
 <!-- Keywords: mulle-sde, dependency, addiction, tarball, archive, preload, craft -->
 

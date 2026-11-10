@@ -1,0 +1,10 @@
+#include "<|PROJECT_NAME|>.hpp"
+
+
+namespace <|PROJECT_DOWNCASE_IDENTIFIER|>
+{
+   unsigned int   get_version( void)
+   {
+      return( version);
+   }
+}

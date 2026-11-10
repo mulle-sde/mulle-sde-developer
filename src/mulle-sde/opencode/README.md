@@ -244,3 +244,70 @@ Key points:
 - Bash restricted to read-only commands
 - Edit restricted to planning files
 - All critical instructions in agent.md (not in SKILL.md which is delay-loaded)
+
+---
+
+## mulle-opencode plugin (complements the agents/skills)
+
+This extension also installs `.opencode/plugin/mulle-opencode/`, an opencode
+plugin that **complements** the role agents and skills above (it does not
+replace them). It is registered from the root `opencode.json` as:
+
+```json
+{ "plugin": ["./.opencode/plugin/mulle-opencode"] }
+```
+
+(Note: the extension installs `opencode.json` at the **project root**, so the
+path is relative to the project root — `./.opencode/plugin/mulle-opencode` — not
+relative to `.opencode/`.)
+
+What the plugin adds, on top of the permission-based agent lanes:
+
+- **`mulle_api`, `mulle_code`, `mulle_howto` tools** — structured wrappers over
+  `mulle-sde api|code|howto`. These are plain tools, not `bash` commands, so they
+  remain available even for agents whose `bash` is restricted (e.g. orchestrator,
+  planner), and are the intended route for API/howto lookup.
+- **A `grep` description hint** — suggests the mulle-sde tools for codebase
+  questions, without removing `grep`/`glob` (they stay fine for everyday files).
+- **A system rule** — DISCOVERY → `mulle_api`, EXISTING SOURCE → `mulle_code`,
+  CONVENTIONS → `mulle_howto`.
+- **A build-staleness reminder** (`tool.execute.after`) — when a `bash` command
+  looks like build/test (`mulle-sde craft|test|retest|build|clean`, `make`,
+  `ctest`, `cmake`), it appends a short note to read the `testing` howto and
+  restates the key rule: the `test/` dir is its own isolated mulle-sde project —
+  use `mulle-sde test craft`/`test run`/`retest`, not bare `mulle-sde craft`.
+  This directly stops the recurring "is it stale?" loop.
+
+Disable individual pieces via `MULLE_OPENCODE_DISABLE` (comma-separated):
+`system, staleness, stalehook, grepdesc, tool`.
+
+Result of an install test on a fresh `mulle-sde init` project: agents, skills,
+plugin and config all land; opencode exposes `mulle_api, mulle_code,
+mulle_howto`; on a "is the build up to date?" task the agent read the testing
+howto, used `mulle-sde test craft`/`retest`, and finished `UPTODATE`.
+
+### Hand-rolled test redirect
+
+The same `tool.execute.after` hook also notices when the agent starts **writing
+its own ad-hoc test harness** instead of using the project test framework:
+
+- a `write`/`edit` of a `.c/.m/.cpp` file to `/tmp` (or any temp dir) outside the
+  project, or a test-named source file outside `test/`; or
+- a shell command that invokes `mulle-sde`'s compiler directly
+  (`mulle-clang`/`gcc`/`$CC ... -o ...`) instead of `mulle-sde test`.
+
+It then appends a note telling the agent to use the real workflow instead:
+
+```
+mulle-sde test init            # once, if test/ does not exist
+mulle-sde add test/Foo/01_x.m  # add a test under test/
+mulle-sde test craft           # build the isolated test project
+mulle-sde test run test/...    # run, compare against .stdout golden files
+```
+
+Observed effect (deepseek-v4.1-flash-1017, `mulle-foundation/objc-developer`
+library): without it the agent wrote `/tmp/opencode/reverse_test.m` and compiled
+it by hand. With it, the agent ran `mulle-sde test init`, wrote
+`test/20-string-helper/reversed.m` + `reversed.stdout`, then `mulle-sde test
+craft` / `test run` and compared `.tmp.stdout` against the golden file - the
+intended path, no throwaway harness.

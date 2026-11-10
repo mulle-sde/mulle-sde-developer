@@ -1,3 +1,12 @@
+---
+date: 2026-09-06
+updated: 2026-09-06
+role: coder
+topic: file-organization
+member: index
+summary: `add` creates the file from a template and runs `reflect` automatically. After reflect, the build system knows about the new file — no manual CMake edits...
+keywords: file, organization, split, add, reflect, multi-file, source, header, include
+---
 # File Organization
 <!-- Keywords: file, organization, split, add, reflect, multi-file, source, header, include -->
 

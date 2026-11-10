@@ -1,3 +1,12 @@
+---
+date: 2026-09-06
+updated: 2026-09-06
+role: orchestrator
+topic: multi-project
+member: index
+summary: The `test/` directory is its own mulle-sde project with separate caches.
+keywords: mulle-sde, dependency, multi-project, multiple, projects, cache
+---
 # Working with multiple mulle projects
 <!-- Keywords: mulle-sde, dependency, multi-project, multiple, projects, cache -->
 

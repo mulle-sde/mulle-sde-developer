@@ -1,0 +1,3 @@
+C++ project with mulle style cmake files. Experimental: creates a C++ project
+(language cxx, CMake LANGUAGES CXX) with C++ sources and headers, a C++20
+default standard and C++ file templates for `mulle-sde add`.

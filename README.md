@@ -14,6 +14,7 @@ This is a base collection of [mulle-sde](//github.com/mulle-sde/mulle-sde)
 | Extension                     | Type  | Description
 |-------------------------------|-------|-----------------------------------
 | mulle-sde/c-developer         | meta  | Create plain C projects
+| mulle-sde/cxx-developer       | meta  | Create C++ projects (experimental)
 | mulle-sde/extension-developer | meta  | Create mulle-sde extesnsions
 | mulle-sde/sde                 | extra | Base extension functionality
 | mulle-sde/sublime-text        | extra | A sublime project file for editing
@@ -48,6 +49,20 @@ mulle-sde init -m mulle-sde/c-developer executable
 ``` bash
 mulle-sde init -m mulle-sde/c-developer -d foolib library
 ```
+
+### Create a C++ executable project
+
+``` bash
+mulle-sde init -m mulle-sde/cxx-developer -d foo-cxx executable
+```
+
+The `cxx` language extension uses CMake's `CXX` language, so the stock
+`CMakeLists.txt` template works unchanged. It also provides the `.cpp`,
+`.cc`, `.cxx`, `.hpp`, `.hh` and `.hxx` oneshot templates for
+`mulle-sde add`. The C++ standard defaults to 20 and is set with
+`MULLE_CXX_STANDARD` (`-DMULLE_CXX_STANDARD` beats `-DCMAKE_CXX_STANDARD`,
+which beats the environment). This is experimental: C++ bundle projects are
+not supported and Apple frameworks are untested.
 
 
 ### Create a mulle-sde extension project

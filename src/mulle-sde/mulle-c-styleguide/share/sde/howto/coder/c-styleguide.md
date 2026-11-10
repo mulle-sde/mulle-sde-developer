@@ -1,3 +1,12 @@
+---
+date: 2026-09-06
+updated: 2026-09-06
+role: coder
+topic: c-styleguide
+member: index
+summary: This document outlines the coding conventions. All contributions must adhere to these rules to maintain code consistency and readability.
+keywords: edit, c, styleguide
+---
 ## Coding Style Guide
 <!-- Keywords: edit, c, styleguide -->
 

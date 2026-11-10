@@ -101,6 +101,7 @@ before_install_main()
    tapname="${RVAL}"
 
    brew tap "${tapuser}/${tapname}" || return 1
+   brew trust --tap "${tapuser}/${tapname}" 2> /dev/null || true
    brew update
 
    if [ -f ".travis.d/PACKAGES.darwin" ]

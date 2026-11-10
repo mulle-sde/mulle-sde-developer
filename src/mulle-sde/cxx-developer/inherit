@@ -1,0 +1,16 @@
+#
+# The runtime extension comes first: it sets PROJECT_LANGUAGE to cxx (no
+# dialect, dialect defaults to the language).
+# Then the buildtool adds the C++ aware cmake files.
+#
+mulle-sde/cxx;runtime
+mulle-sde/cxx-cmake;buildtool
+
+#
+# The oneshot file templates (mulle-sde/file.cpp, mulle-sde/file.hpp) are
+# deliberately not inherited: mulle-sde rejects oneshot entries in an
+# inherit file (mulle-sde-init.sh: "Install oneshot extensions with the pimp
+# command"). They are installed alongside the other extensions by the
+# top-level CMakeLists.txt and found by `mulle-sde add` on the extension
+# search path, the same way mulle-c/file.c and mulle-objc/class.m work.
+#

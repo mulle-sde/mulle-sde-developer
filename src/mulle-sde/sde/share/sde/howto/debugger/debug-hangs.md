@@ -1,3 +1,12 @@
+---
+date: 2026-09-06
+updated: 2026-09-06
+role: debugger
+topic: debug-hangs
+member: index
+summary: **When a test or process hangs: get all thread stacks first, fix second.**
+keywords: debug, debugging, hang, deadlock, freeze, stuck, stacktrace
+---
 # mulle-sde Debug Hangs Guidelines
 <!-- Keywords: debug, debugging, hang, deadlock, freeze, stuck, stacktrace -->
 
