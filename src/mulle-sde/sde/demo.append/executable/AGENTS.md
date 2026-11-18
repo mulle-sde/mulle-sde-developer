@@ -1,32 +1,20 @@
 ## Executable
 
-This project produces an executable product.
-To run it, use the following command:
+mulle-sde cannot see that a dependency's sources or headers changed.
+After edits to dependencies run `mulle-sde recraft` (main project, demo) or
+`mulle-sde retest` (test project) before trusting a build, a run, or a new
+header/symbol. Assuming a dependency edit appears by itself is the number one
+time waster.
+
+
+If `test/` exists it is an isolated mulle-sde project — build and run tests
+there, never with a bare `craft`:
 
 ```bash
-mulle-sde run
+mulle-sde test craft
+mulle-sde test run      # compares against .stdout goldens
+mulle-sde retest        # after dependency edits: tidy refetch+rebuild, expensive
 ```
 
-If you have multiple executables built, use
-
-``` bash
-mulle-sde run <productname>
-```
-
-You can get a list of products after crafting with
-
-``` bash
-mulle-sde product list
-```
-
-
-## Testing Executable Projects (No Code Required)
-
-For executable projects, mulle-test automatically creates output-based
-tests:
-
-1. Setup: mulle-sde test init creates test infrastructure
-2. Test files: Create .args and .stdout file pairs in test directories
-   - hello.args - command line arguments for the executable
-   - hello.stdout - expected output (exact match required)
-3. Run: mulle-sde test run automatically finds these pairs, runs the executable with the args, and compares output
+The test project cannot see main-project or dependency edits either — `retest`
+is required there.

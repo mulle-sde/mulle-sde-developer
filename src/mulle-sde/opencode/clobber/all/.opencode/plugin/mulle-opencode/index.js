@@ -1,9 +1,12 @@
 import { tool } from "@opencode-ai/plugin"
 import { execFileSync } from "node:child_process"
+import { statSync } from "node:fs"
+import { join } from "node:path"
 
 // mulle-opencode: nudges an opencode agent toward mulle-sde's api/code/howto
 // tools instead of raw grep/find/make, and surfaces the "test/ is its own
-// isolated project" staleness rule at the moment a build/test command runs.
+// isolated project" staleness rule when a test project exists and a bare
+// build command runs.
 //
 // All features are on by default. Set the MULLE_OPENCODE_DISABLE env var to a
 // comma-separated list (system, staleness, stalehook, grepdesc, tool) to turn
@@ -15,6 +18,14 @@ const DISABLED = new Set(
     .filter(Boolean)
 )
 const on = (lever) => !DISABLED.has(lever)
+
+const isDirectory = (path) => {
+  try {
+    return statSync(path).isDirectory()
+  } catch {
+    return false
+  }
+}
 
 function runMulle(argv, cwd) {
   try {
@@ -112,12 +123,14 @@ const isHandrolledCompile = (input) => {
 
 // Trigger on the COMMAND / arguments only (not arbitrary tool output), so we
 // don't append a note just because some output happens to contain "stale".
+// Test commands already follow the test workflow, so they are not nudged.
 const looksLikeBuildTest = (input) => {
   const toolName = String(input.tool ?? "").toLowerCase()
   const args = input.args ?? {}
   const cmd = String(args.command ?? args.cmd ?? args.cmdline ?? "")
   if (toolName === "bash" || toolName === "shell" || toolName === "sh") {
-    return /\bmulle-sde\s+(craft|test|retest|clean|run|build|rebuild)\b|\bmake\b|\bctest\b|\bcmake\b/.test(
+    if (/\bmulle-sde\s+(test|retest)\b/.test(cmd)) return false
+    return /\bmulle-sde\s+(craft|clean|build|rebuild)\b|\bmake\b|\bctest\b|\bcmake\b/.test(
       cmd
     )
   }
@@ -126,13 +139,14 @@ const looksLikeBuildTest = (input) => {
 
 export const MullePlugin = async (ctx) => {
   const cwd = ctx?.directory ?? ctx?.worktree ?? process.cwd()
+  const hasTestProject = () => isDirectory(join(cwd, "test"))
   const hooks = {}
   const tools = {}
 
   if (on("system") || on("staleness")) {
     hooks["experimental.chat.system.transform"] = async (_input, output) => {
       if (on("system")) output.system.push(DISCOVERY_RULE)
-      if (on("staleness")) output.system.push(STALENESS_RULE)
+      if (on("staleness") && hasTestProject()) output.system.push(STALENESS_RULE)
     }
   }
 
@@ -144,7 +158,7 @@ export const MullePlugin = async (ctx) => {
         output.output += HANDROLLED_TEST_TIP
         return
       }
-      if (looksLikeBuildTest(input)) {
+      if (hasTestProject() && looksLikeBuildTest(input)) {
         output.output += STALEHOOK_TIP
       }
     }

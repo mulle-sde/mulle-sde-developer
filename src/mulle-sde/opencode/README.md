@@ -16,18 +16,26 @@
         └── sub-file.md
 ```
 
-## Role-based transition
+## Lifecycle: task skills
 
-The new preferred direction is a small fixed role set:
+`.opencode/skills/` carries executable runbooks, one per developer intent, not
+one per role. Each skill names the commands to run, the howto address to load
+for depth, and the check that proves the work happened.
 
-- `orchestrator`
-- `coder`
-- `verifier`
-- `debugger`
-- `doc-writer`
+| Skill | Intent |
+|---|---|
+| `sde-howto` | query the knowledge base (`roles`, `topics`, `search`, `load`) |
+| `sde-project` | init, add/move/remove sources, extensions, settings |
+| `sde-deps` | dependencies, libraries, propagation failures |
+| `sde-build` | check, craft, clean, log, staleness |
+| `sde-test` | isolated `test/` project, goldens, coverage |
+| `sde-debug` | crash, hang, gdb, doctor |
+| `sde-troubleshoot` | stale or inconsistent project, cache, and generated state |
+| `sde-code` | APIs, symbols, styleguide, layout |
+| `sde-platform` | cross-compiling and UI backends |
 
-Topic knowledge should move out of `.opencode/skills/<topic>/...` and into
-howto bundles owned by the content repo, for example:
+Role names survive only as howto addresses and agent lanes. Knowledge stays in
+repo-owned bundles:
 
 ```text
 asset/howto/coder/mulle-event/index.md
@@ -35,16 +43,26 @@ asset/howto/coder/mulle-event/quirks.md
 asset/howto/coder/mulle-event/patterns.md
 ```
 
-Role agents then load those bundles at runtime with commands such as:
+loaded at runtime:
 
 ```bash
 mulle-sde howto load coder mulle-event
+mulle-sde howto search "mulle-event quirks"
 mulle-sde api apropos "mulle-event"
 ```
 
-The opencode extension should now ship only the fixed role agents. Topic
-knowledge lives in repo-owned howto bundles and is loaded at runtime, while
-concrete symbol/class lookup comes from `mulle-sde api`.
+For a one-shot question without starting the TUI:
+
+```bash
+mulle-sde howto ask "How do I add a dependency?"
+```
+
+`howto ask` uses `mulle-ai` with a non-agentic provider and attaches the
+subscribed howto files as context. It does not require this extension and does
+not run shell commands.
+
+The old per-role skills (`coder`, `verifier`, ...) were retired. They repeated
+the same discovery boilerplate and never carried a command runbook.
 
 ## Refined handoff model
 
@@ -271,12 +289,14 @@ What the plugin adds, on top of the permission-based agent lanes:
   questions, without removing `grep`/`glob` (they stay fine for everyday files).
 - **A system rule** — DISCOVERY → `mulle_api`, EXISTING SOURCE → `mulle_code`,
   CONVENTIONS → `mulle_howto`.
-- **A build-staleness reminder** (`tool.execute.after`) — when a `bash` command
-  looks like build/test (`mulle-sde craft|test|retest|build|clean`, `make`,
-  `ctest`, `cmake`), it appends a short note to read the `testing` howto and
-  restates the key rule: the `test/` dir is its own isolated mulle-sde project —
-  use `mulle-sde test craft`/`test run`/`retest`, not bare `mulle-sde craft`.
-  This directly stops the recurring "is it stale?" loop.
+- **A build-staleness reminder** (`tool.execute.after`) — only when the project
+  actually has a `test/` directory. A bare build command (`mulle-sde
+  craft|build|clean`, `make`, `ctest`, `cmake`) appends a short note to read the
+  `testing` howto and restates the key rule: the `test/` dir is its own isolated
+  mulle-sde project — use `mulle-sde test craft`/`test run`/`retest`, not bare
+  `mulle-sde craft`. Commands that already use `mulle-sde test`/`retest` and
+  plain `mulle-sde run` do not trigger the note. Projects without a `test/`
+  directory get neither the system staleness rule nor the reminder.
 
 Disable individual pieces via `MULLE_OPENCODE_DISABLE` (comma-separated):
 `system, staleness, stalehook, grepdesc, tool`.
