@@ -5,59 +5,38 @@ description: Use when building, when a build fails, or when build output may be 
 
 # Build and check
 
+`check` first; `craft` only when you need a linked product or tests.
+
 ```bash
-mulle-sde view
-mulle-sde check                 # fast syntax/type check, no link
+mulle-sde check                 # syntax/type, no link
 mulle-sde check --clean         # after a suspicious or stale build
-```
-
-Only `craft` when you need a linked product or tests:
-
-```bash
 mulle-sde craft
-mulle-sde run                   # executables only
-mulle-sde log                   # read the last craft output; do not re-craft to re-read it
+mulle-sde log                   # read the last run; never re-craft to re-read
+mulle-sde view
 ```
 
-When vibecoding is on and `test/` exists, bare `mulle-sde craft` and
-`mulle-sde log` are disabled. Use the test project workflow instead of toggling
-vibecoding off: `mulle-sde test craft` and `mulle-sde test log`.
+- With vibecoding on and `test/` present, bare `craft`/`log` are disabled: use
+  `mulle-sde test craft` / `mulle-sde test log` (see `sde-test`).
+- Run `mulle-sde` serially; parallel runs contend on `.mulle-env-env.lock`.
 
-Run `mulle-sde` commands serially. Parallel invocations contend on the
-project's `.mulle-env-env.lock` and waste time waiting.
-
-## Stale or confusing results
+Stale or confusing:
 
 ```bash
 mulle-sde clean tidy
-mulle-sde reflect               # after adding, removing, or renaming sources
+mulle-sde reflect               # after add/remove/rename
 mulle-sde recraft
 ```
 
-## Inspect the build
+Inspect: `mulle-sde craftinfo`, `craftstatus`, `craftorder`.
 
-```bash
-mulle-sde craftinfo
-mulle-sde craftstatus
-mulle-sde craftorder
-```
-
-## Knowledge
-
-```bash
-mulle-sde howto load coder build-system
-mulle-sde howto search "build craft clean"
-```
-
-## Verify
+## Done
 
 - `mulle-sde check` exits 0.
-- `mulle-sde log` has no warnings from `src/`. Dependency warnings are not yours.
-- `mulle-sde run` produced the expected behavior for the changed path.
+- `mulle-sde log` has no warnings from `src/`.
+- The changed path was run or tested.
 
 ## Stop
 
-- No CMake edits, no manual compiler invocations, no `VARIABLE=value` prefixes.
-- The `test/` tree is a separate project: use `sde-test`, not `mulle-sde craft`.
-- Do not toggle vibecoding off to bypass a build restriction.
-- Still failing after 3 attempts, or the failure is upstream: report and stop.
+- No CMake edits, manual compiler calls, or `VARIABLE=value` prefixes.
+- Don't toggle vibecoding off to bypass a build restriction.
+- Still failing after 3 attempts, or upstream: report and stop.

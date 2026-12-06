@@ -17,7 +17,9 @@ stop and dispatch `MulleTooler`.
 - Read `AGENTS.md` and follow it.
 - Work from the project root.
 - Skills are advertised by the harness. When a task matches a skill's
-  description, load it with the `skill` tool by ID.
+  description, load it with the `skill` tool by ID. For anything visual,
+  `sde-screenshot` has the capture commands and the habit of opening the PNG
+  with `read` instead of guessing.
 - Run `mulle-sde howto cat testing` before test work. `AGENTS.md` makes this
   mandatory.
 

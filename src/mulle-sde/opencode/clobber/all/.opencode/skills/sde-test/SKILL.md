@@ -3,33 +3,22 @@ name: sde-test
 description: Use when adding, running, or fixing tests, updating golden files, or measuring coverage.
 ---
 
-# Test with the isolated test project
+# Tests (isolated test/ project)
 
-`test/` is its own mulle-sde project. Never build tests with plain `craft`.
+`test/` is its own project. Never build tests with bare `craft`.
 
-> **Game prototypes:** do not create a `test/` project. Use the template's
-> `--replay` and headless `--selftest` instead. This skill is for normal
-> libraries and executables, or when the user explicitly asks for a test
-> project.
+> Game prototype? No `test/` project. Use `--replay` and headless `--selftest`.
 
 ```bash
 mulle-sde test init             # once, if test/ does not exist
 mulle-sde test craft
 mulle-sde test run
 mulle-sde test run test/10-first
-mulle-sde test rerun            # failed and new tests only
-mulle-sde retest                # tidy, refetch, craft, run (expensive)
-```
-
-Test paths are relative to the main project root and include `test/`.
-If `test/` already exists, do not re-init it; inspect and verify it instead.
-
-Useful diagnostics before guessing:
-
-```bash
+mulle-sde test rerun            # failed/new only
+mulle-sde retest                # tidy + refetch + craft + run
 mulle-sde test status
-mulle-sde test link-args        # include/link flags the test harness will use
-mulle-sde test log              # build log while vibecoding + test/ disables `mulle-sde log`
+mulle-sde test link-args
+mulle-sde test log
 ```
 
 Options go before the command:
@@ -43,38 +32,21 @@ mulle-sde test coverage --mulle cov.html
 
 ## Goldens
 
-Tests compare `.tmp.stdout` / `.tmp.stderr` against `.stdout` / `.stderr`.
-Read the tmp file and the golden. Never rewrite an expected file to hide a
-regression.
+`.tmp.stdout`/`.tmp.stderr` vs `.stdout`/`.stderr`. Read both. Never rewrite a
+golden to hide a regression.
 
-## Knowledge
+## Vibecoding
 
-```bash
-mulle-sde howto load verifier testing
-mulle-sde howto show verifier/testing/quirks
-mulle-sde howto search "test golden retest"
-# test runtime notes, subscribed as the `test` brain:
-mulle-sde howto show test-with-cmake
-mulle-sde howto show test-with-cflags
-```
+With `test/` present, bare `craft`/`log` are disabled: use
+`mulle-sde test craft` / `test log`. Run mulle-sde serially.
 
-## Vibecoding mode
-
-When vibecoding is on and `test/` exists, bare `mulle-sde craft` and
-`mulle-sde log` are disabled. Use `mulle-sde test craft` and
-`mulle-sde test log`. Do not toggle vibecoding off just to run a plain craft.
-
-Run `mulle-sde` commands serially; parallel invocations contend on the
-project's `.mulle-env-env.lock`.
-
-## Verify
+## Done
 
 - `mulle-sde test run` exits 0.
-- Changed behavior is covered by a test you can name.
+- New behavior has a test you can name.
 
 ## Stop
 
-- No `mulle-sde craft` for test work, no direct `mulle-test` calls.
-- No golden rewrite, bypass flag, or skipped path to make a test green.
-- No toggling vibecoding off to bypass the test workflow.
-- Still failing after 3 attempts: report the failing test and its output.
+- No bare `craft`, no direct `mulle-test`.
+- No golden rewrite, skip, or bypass to make it green.
+- 3 failures: report the test and its output.

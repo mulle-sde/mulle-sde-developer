@@ -24,15 +24,19 @@ for depth, and the check that proves the work happened.
 
 | Skill | Intent |
 |---|---|
-| `sde-howto` | query the knowledge base (`roles`, `topics`, `search`, `load`) |
 | `sde-project` | init, add/move/remove sources, extensions, settings |
 | `sde-deps` | dependencies, libraries, propagation failures |
 | `sde-build` | check, craft, clean, log, staleness |
 | `sde-test` | isolated `test/` project, goldens, coverage |
 | `sde-debug` | crash, hang, gdb, doctor |
 | `sde-troubleshoot` | stale or inconsistent project, cache, and generated state |
-| `sde-code` | APIs, symbols, styleguide, layout |
+| `sde-screenshot` | capture a frame to PNG and look at it (`read`), instead of guessing |
 | `sde-platform` | cross-compiling and UI backends |
+
+Skills carry judgment a lookup tool cannot: ordering, gotchas, routing, and the
+check that proves the work happened. Pure lookups (`sde-howto`, `sde-code`) were
+cut because the `mulle_*` plugin tools already do them cheaper; the always-on
+rules in the plugin cover their one-line essentials.
 
 Role names survive only as howto addresses and agent lanes. Knowledge stays in
 repo-owned bundles:
@@ -265,69 +269,56 @@ Key points:
 
 ---
 
-## mulle-opencode plugin (complements the agents/skills)
+## mulle-guard plugin (complements the agents/skills)
 
-This extension also installs `.opencode/plugin/mulle-opencode/`, an opencode
-plugin that **complements** the role agents and skills above (it does not
-replace them). It is registered from the root `opencode.json` as:
+This extension installs `.opencode/plugins/mulle-guard.js`, a V2 opencode plugin
+that **complements** the role agents and skills above (it does not replace
+them). V2 loads `.opencode/plugins/` automatically, so no `opencode.json` entry
+is needed.
 
-```json
-{ "plugin": ["./.opencode/plugin/mulle-opencode"] }
-```
+What the plugin does:
 
-(Note: the extension installs `opencode.json` at the **project root**, so the
-path is relative to the project root — `./.opencode/plugin/mulle-opencode` — not
-relative to `.opencode/`.)
+- **Re-asserts the operating rules on every model call.** A `session` `context`
+  hook pushes the mulle-sde operating rules back into the system prompt for each
+  agent-loop request, including tool-driven continuations. AGENTS.md is static —
+  loaded once at session start, then buried as context grows; this keeps the
+  rules in front of the model instead.
+- **`mulle_code`, `mulle_search`, `mulle_howto`, `mulle_api` tools** —
+  structured wrappers over `mulle-sde code` (roam: grep/search/find/symbol/
+  callers/callees/refs/map), `mulle-sde search` (Google-like over howto + api +
+  docs), `mulle-sde howto` (list/show/grep; `mulle_search` is preferred for
+  loose or random terms) and `mulle-sde api`
+  (list/cat/apropos/symbols/...). These are plain tools, not `bash` commands, so
+  they remain available even for agents whose `bash` is restricted.
+- **A `grep` description hint** — steers code questions to `mulle_code` and doc
+  questions to `mulle_search`, without removing `grep`/`glob` (they stay fine
+  for everyday files).
 
-What the plugin adds, on top of the permission-based agent lanes:
+### Why rules and tools, not skill prose
 
-- **`mulle_api`, `mulle_code`, `mulle_howto` tools** — structured wrappers over
-  `mulle-sde api|code|howto`. These are plain tools, not `bash` commands, so they
-  remain available even for agents whose `bash` is restricted (e.g. orchestrator,
-  planner), and are the intended route for API/howto lookup.
-- **A `grep` description hint** — suggests the mulle-sde tools for codebase
-  questions, without removing `grep`/`glob` (they stay fine for everyday files).
-- **A system rule** — DISCOVERY → `mulle_api`, EXISTING SOURCE → `mulle_code`,
-  CONVENTIONS → `mulle_howto`.
-- **A build-staleness reminder** (`tool.execute.after`) — only when the project
-  actually has a `test/` directory. A bare build command (`mulle-sde
-  craft|build|clean`, `make`, `ctest`, `cmake`) appends a short note to read the
-  `testing` howto and restates the key rule: the `test/` dir is its own isolated
-  mulle-sde project — use `mulle-sde test craft`/`test run`/`retest`, not bare
-  `mulle-sde craft`. Commands that already use `mulle-sde test`/`retest` and
-  plain `mulle-sde run` do not trigger the note. Projects without a `test/`
-  directory get neither the system staleness rule nor the reminder.
+Skills in V2 are *advertised*, not auto-run: each turn the model sees a skill's
+id, name, and description and then decides whether to call the `skill` tool.
+There is no "force this skill" flag (`autoinvoke` only hides one). A direct,
+cheap tool wins that decision every time: injected "use the skills" prose did
+not make a flash model load `sde-test` when `mulle_howto` was one call away.
 
-Disable individual pieces via `MULLE_OPENCODE_DISABLE` (comma-separated):
-`system, staleness, stalehook, grepdesc, tool`.
+So the plugin carries what must happen every turn (rules + tools), and the
+skills stay as deliberate `@`-loadable runbooks for the hard tasks where ordering
+and gotchas beat a one-shot lookup — `sde-test`, `sde-build`, `sde-deps`,
+`sde-project`, `sde-debug`, `sde-troubleshoot`, `sde-platform`, and
+`sde-screenshot`. Pure lookups (`sde-howto`, `sde-code`) were cut as duplicate
+tool surface; their one-line essentials live in the always-on rules.
 
-Result of an install test on a fresh `mulle-sde init` project: agents, skills,
-plugin and config all land; opencode exposes `mulle_api, mulle_code,
-mulle_howto`; on a "is the build up to date?" task the agent read the testing
-howto, used `mulle-sde test craft`/`retest`, and finished `UPTODATE`.
+### Replaces the V1 plugin
 
-### Hand-rolled test redirect
+The previous `.opencode/plugin/mulle-opencode/` used the V1 plugin API
+(`@opencode-ai/plugin`, the singular `plugin/` directory, and the
+`"plugin": [...]` config key), which the V2 server refuses to load. It is gone,
+along with the `opencode.json` entry. V2 auto-loads `.opencode/plugins/` and
+uses `@opencode/plugin`.
 
-The same `tool.execute.after` hook also notices when the agent starts **writing
-its own ad-hoc test harness** instead of using the project test framework:
-
-- a `write`/`edit` of a `.c/.m/.cpp` file to `/tmp` (or any temp dir) outside the
-  project, or a test-named source file outside `test/`; or
-- a shell command that invokes `mulle-sde`'s compiler directly
-  (`mulle-clang`/`gcc`/`$CC ... -o ...`) instead of `mulle-sde test`.
-
-It then appends a note telling the agent to use the real workflow instead:
-
-```
-mulle-sde test init            # once, if test/ does not exist
-mulle-sde add test/Foo/01_x.m  # add a test under test/
-mulle-sde test craft           # build the isolated test project
-mulle-sde test run test/...    # run, compare against .stdout golden files
-```
-
-Observed effect (deepseek-v4.1-flash-1017, `mulle-foundation/objc-developer`
-library): without it the agent wrote `/tmp/opencode/reverse_test.m` and compiled
-it by hand. With it, the agent ran `mulle-sde test init`, wrote
-`test/20-string-helper/reversed.m` + `reversed.stdout`, then `mulle-sde test
-craft` / `test run` and compared `.tmp.stdout` against the golden file - the
-intended path, no throwaway harness.
+The V1 plugin's build-staleness reminder and hand-rolled-test redirect are not
+ported yet. The rules re-asserted each turn cover the same ground, and the
+decision-time hooks (`ctx.tool.hook("execute.after")`, `ctx.shell.hook(
+"create.before")`, `ctx.permission.hook("evaluate")`) are available if a
+stronger lever is wanted.

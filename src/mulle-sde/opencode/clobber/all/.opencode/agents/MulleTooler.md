@@ -35,7 +35,6 @@ state is broken.
   - `sde-build` for build, check, and staleness
   - `sde-troubleshoot` for inconsistent project state
   - `sde-platform` for platform and backend work
-  - `sde-howto` when you are unsure what mulle-sde knows
 - Use `mulle-sde howto`, `mulle-sde api`, and `mulle-sde code` to confirm
   conventions. Do not read `.mulle/share/howto/**` directly.
 

@@ -5,6 +5,5 @@
     "bash": "allow",
     "skill": "allow",
     "external_directory": "allow"
-  },
-  "plugin": ["./.opencode/plugin/mulle-opencode"]
+  }
 }

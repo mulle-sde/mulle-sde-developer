@@ -11,36 +11,23 @@ Stacktrace first, fix second.
 mulle-sde debug stacktrace [executable] -- [arguments]
 mulle-sde debug run
 mulle-sde test --gdb run path/to/test
-mulle-sde log
 mulle-sde doctor
+mulle-sde log
 ```
 
-## Read it
+- Frame `#0` is the crash site; open that file:line before changing anything.
+- Hang: capture every thread's stack before touching code.
+- Existing notes: `mulle-sde howto show gdb-stacktrace`,
+  `crash-checking-objc-tests`, `leak-checking-objc-tests`.
 
-Frame `#0` is the crash site. Open that file and line before changing anything.
-For hangs, capture every thread stack before touching code.
+## Done
 
-## Knowledge
-
-```bash
-mulle-sde howto load debugger debug-crashes
-mulle-sde howto load debugger debug-hangs
-mulle-sde howto search "crash stacktrace"
-mulle-sde howto search "hang deadlock"
-# test runtime notes, subscribed as the `test` brain:
-mulle-sde howto show gdb-stacktrace
-mulle-sde howto show crash-checking-objc-tests
-mulle-sde howto show leak-checking-objc-tests
-```
-
-## Verify
-
-- One exact command reproduces the failure.
-- The stacktrace or thread dump implicates a specific frame.
-- The fix makes the reproducer pass and the original test still passes.
+- One command reproduces the failure.
+- The stack trace names a specific frame.
+- The fix makes the reproducer and the original test pass.
 
 ## Stop
 
-- No speculative broad rewrites.
-- No disabling assertions, skips, or timeouts to hide the symptom.
+- No broad speculative rewrites.
+- Don't disable assertions, skips, or timeouts to hide the symptom.
 - 3 failed hypotheses: report the evidence and stop.
