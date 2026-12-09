@@ -1,6 +1,6 @@
 ---
 date: 2026-09-06
-updated: 2026-11-11
+updated: 2026-12-09
 role: coder
 topic: dependencies
 member: advanced
@@ -144,9 +144,22 @@ Express build changes through `craftinfo` or the sourcetree. Do not patch
 
 ## Debug dependency issues
 
+If a build or run behaves as if it used old sources, check for staleness before
+cleaning or rebuilding. `mulle-sde verify` compares the built product with the
+project's sources and reports `STALE`, `MISSING` or `UPTODATE` without changing
+anything:
+
 ```bash
-mulle-sde dependency-dir
-cat "$(mulle-sde dependency-dir)/etc/craftorder"
-mulle-craft status
+mulle-sde verify
+```
+
+For a dependency that is fetched, defined or ordered unexpectedly, run
+`mulle-sde dependency doctor`. It walks the sourcetrees of fetched dependencies
+too. Read the craft log with `mulle-sde log` instead of inspecting `dependency/`,
+`stash/` or `kitchen/`.
+
+For CMake find problems:
+
+```bash
 mulle-sde -DCMAKE_DEBUG_FLAGS=--debug-find recraft -v
 ```

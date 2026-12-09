@@ -1,6 +1,6 @@
 ---
 date: 2026-09-06
-updated: 2026-10-19
+updated: 2026-12-09
 role: verifier
 topic: testing
 member: quirks
@@ -10,6 +10,11 @@ keywords: test, quirks, golden, output, timeout, nondeterministic
 <!-- Keywords: test, quirks, golden, output, timeout, nondeterministic -->
 
 # Testing quirks
+
+- If a build, run, or test result looks stale, run `mulle-sde verify` (main
+  project) or `mulle-sde test verify` (test environment) first. They compare
+  mtimes and report `STALE`, `MISSING` or `UPTODATE` without changing anything.
+  Only then decide whether to recraft or retest.
 
 - mulle-sde cannot see that a dependency's sources or headers changed.
   After edits to dependencies run `mulle-sde recraft` (main project, demo) or

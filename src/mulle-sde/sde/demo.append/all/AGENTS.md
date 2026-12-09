@@ -20,7 +20,7 @@ reference, `mulle-sde code` finds code.
 | linked binary | `mulle-sde craft` (`-g` rebuild, `--clean` first) |
 | run it | `mulle-sde run` |
 | build log | `mulle-sde log`, then `mulle-sde log <step>` |
-| build seems stale | `mulle-sde verify` |
+| build, run, or test seems stale | `mulle-sde verify` (or `mulle-sde test verify`), before recrafting or cleaning |
 | editing shell code | `mulle-bashfunctions toc` first |
 
 ## Hard rules
@@ -33,6 +33,9 @@ reference, `mulle-sde code` finds code.
 - Do not switch vibecoding off to get unstuck. Ask the user.
 - Craft/build failed? Read `mulle-sde log` and `mulle-sde <cmd> help`. Never
   re-run a build just to read or grep its output.
+- A build, run or test that looks stale is diagnosed with `mulle-sde verify`
+  (or `mulle-sde test verify`), before recrafting or cleaning. Do not inspect
+  `dependency/`, `stash/`, `kitchen/` or other build internals for staleness.
 - Avoid pipes like `cmd | head/grep/tail`: they hide the exit status and truncate
   mid-line, inviting a re-run. Redirect to a file once, then read/grep that
   file: `mulle-sde craft >/tmp/craft.txt 2>&1; grep ... /tmp/craft.txt`.
@@ -41,4 +44,5 @@ reference, `mulle-sde code` finds code.
 
 `check` (or `craft` if you need a binary), read `log` for your errors, run/test
 the changed behavior, inspect a real artifact for visual output. State what you
-could not verify. A compile alone is not proof.
+could not verify. A compile alone is not proof. If a result looks stale, run
+`mulle-sde verify` before trusting or rebuilding it.

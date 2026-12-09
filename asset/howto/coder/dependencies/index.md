@@ -1,14 +1,14 @@
 ---
 date: 2026-09-06
-updated: 2026-11-16
+updated: 2026-12-09
 role: coder
 topic: dependencies
 member: index
-summary: Third-party code? `dependency add`. System libraries? `library add`. Non-CMake builds? `craftinfo`. Redundant dependency? `dependency doctor`.
-keywords: mulle-sde, sourcetree, dependency, craft, build, run, craftinfo, configure, make, autotools, build-script, doctor, duplicate, superfluous, conflict, inherit
+summary: Third-party code? `dependency add`. System libraries? `library add`. Non-CMake builds? `craftinfo`. Redundant dependency? `dependency doctor`. Stale build? `verify`.
+keywords: mulle-sde, sourcetree, dependency, craft, build, run, craftinfo, configure, make, autotools, build-script, doctor, duplicate, superfluous, conflict, inherit, verify, stale
 ---
 # mulle-sde Dependency and File Inclusion Guidelines
-<!-- Keywords: mulle-sde, sourcetree, dependency, craft, build, run, craftinfo, configure, make, autotools, build-script, doctor, duplicate, superfluous, conflict, inherit -->
+<!-- Keywords: mulle-sde, sourcetree, dependency, craft, build, run, craftinfo, configure, make, autotools, build-script, doctor, duplicate, superfluous, conflict, inherit, verify, stale -->
 
 Use `mulle-sde dependency add` for third-party dependencies and your own
 projects, and `mulle-sde library add` for system libraries.
@@ -45,6 +45,10 @@ The doctor is read-only. Use `--strict` to fail in CI, and `--no-uuid` to
 keep the report short. Tips are only shown in vibecoding mode and only when
 issues were found; `--no-tips` suppresses them. Anything after `--` is passed
 to `mulle-sourcetree walk`.
+
+The doctor diagnoses dependency structure, not staleness. If the build or a
+run behaves as if it used old sources, run `mulle-sde verify` first; it reports
+`STALE`, `MISSING` or `UPTODATE` and changes nothing.
 
 ## Non-CMake dependencies
 
