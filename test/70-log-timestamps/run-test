@@ -67,16 +67,23 @@ main()
    #
    printf 'this is not valid C;\n' >> "${maindir}/src/main.c"
 
-   (
+   local craft_log
+
+   craft_log="${directory}/test1-craft.log"
+
+   # The build is expected to fail. Capture its noisy output and only show it
+   # if craft unexpectedly succeeds.
+   if (
       cd "${maindir}" &&
       run_mulle_sde craft
-   ) && fail "Test 1: craft should have failed with syntax error"
+   ) > "${craft_log}" 2>&1
+   then
+      printf '%s\n' "----- unexpected craft output -----" >&2
+      cat "${craft_log}" >&2
+      fail "Test 1: craft should have failed with syntax error"
+   fi
 
-   # dep was built successfully — must have a timestamped log dir
-   local dep_logbase
-
-   dep_logbase="$(find "${directory}" -path "*/kitchen/.craftorder/*/dep/.log" -type d 2>/dev/null | head -1)"
-   [ -z "${dep_logbase}" ] && fail "Test 1: dep .log dir not found"
+   log_verbose "Expected craft failure captured (${craft_log})"
 
    # dep was built successfully — must have a timestamped log dir
    local dep_logbase
@@ -186,21 +193,27 @@ main()
 
    log_verbose "----- #6 PASSED (second craft creates new timestamped dir) -----"
 
-   # dep was not rebuilt — its logdir timestamp should be older than main's
+   #
+   # Test 7: dep was not rebuilt — its logdir timestamp must be older than
+   #         main's latest logdir timestamp.
+   #
    local dep_run
 
    dep_run="$(ls -1d "${dep_logbase}"/[0-9]*.* 2>/dev/null | tail -1)"
-   [ -z "${dep_run}" ] && fail "Test 6: dep has no log run"
+   [ -z "${dep_run}" ] && fail "Test 7: dep has no log run"
 
    r_basename "${dep_run}"
    local dep_ts="${RVAL}"
    r_basename "${new_run}"
    local main_ts="${RVAL}"
 
-   [ "${dep_ts}" != "${main_ts}" ] \
-      || log_verbose "Note: dep and main have same timestamp (both rebuilt)"
+   if [ "${dep_ts}" = "${main_ts}" ] ||
+      [ "$(printf '%s\n' "${dep_ts}" "${main_ts}" | LC_ALL=C sort | head -1)" != "${dep_ts}" ]
+   then
+      fail "Test 7: dep log dir (${dep_ts}) is not older than main's (${main_ts})"
+   fi
 
-   log_verbose "----- #7 PASSED (dep log dir is from earlier run) -----"
+   log_verbose "----- #7 PASSED (dep log dir is older than main's) -----"
 
    log_info "----- ALL PASSED -----"
    rmdir_safer "${directory}"
