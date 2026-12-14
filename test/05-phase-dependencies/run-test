@@ -1,0 +1,332 @@
+#! /bin/sh
+
+[ "${TRACE}" = 'YES' ] && set -x && : "$0" "$@"
+
+###   ###   ###   ###   ###   ###   ###   ###   ###   ###   ###   ###   ###
+MULLE_BASHFUNCTIONS_LIBEXEC_DIR="`mulle-bashfunctions libexec-dir`" || exit 1
+export MULLE_BASHFUNCTIONS_LIBEXEC_DIR
+. "${MULLE_BASHFUNCTIONS_LIBEXEC_DIR}/mulle-boot.sh" || exit 1
+. "${MULLE_BASHFUNCTIONS_LIBEXEC_DIR}/mulle-bashfunctions.sh" || exit 1
+###   ###   ###   ###   ###   ###   ###   ###   ###   ###   ###   ###   ###
+
+#
+# 05-phase-dependencies
+#
+# Dependency resolution must not run before the LINK phase of a parallel
+# multi-phase craft:
+#
+#   * a header or compile phase configure must succeed even though the
+#     dependency library does not exist yet
+#   * a link phase configure must still fail loudly, naming the library
+#
+# This reproduces the mulle-cc-x64 failure: a stray unconditional
+#
+#    include( Dependencies)
+#
+# under "include( Files)" made every header phase configure abort with
+# "MULLE__CC__IR_LIBRARY was not found". The stray include is not a bug in
+# itself - it must be harmless, because the guard in Dependencies.cmake
+# skips the resolution when LINK_PHASE is off.
+#
+# Scenario #5 restores that stray include on purpose, so removing the guard
+# turns this test red instead of silently passing.
+#
+
+CONFIGURE_LOG=
+
+run_mulle_sde()
+{
+   log_fluff "####################################"
+   log_fluff mulle-sde ${MULLE_SDE_FLAGS} "$@"
+   log_fluff "####################################"
+
+   exekutor mulle-sde ${MULLE_SDE_FLAGS} "$@"
+}
+
+
+r_create_project()
+{
+   local projecttype="$1"; shift
+
+   local directory="$1"
+   local name="$2"
+
+   r_filepath_concat "${directory}" "${name}"
+   run_mulle_sde -s init -d "${RVAL}" \
+                         --no-post-init \
+                         -m "mulle-sde/c-developer" \
+                         "${projecttype}"
+}
+
+
+r_create_library()
+{
+   r_create_project library "$@"
+}
+
+
+r_create_executable()
+{
+   r_create_project executable "$@"
+}
+
+
+r_add_unresolvable_dependency()
+{
+   local projectdir="$1"
+
+   (
+      cd "${projectdir}" || exit 1
+      run_mulle_sde dependency add --nodetype git nosuchlib
+   )
+}
+
+
+r_configure()
+{
+   log_entry "r_configure" "$@"
+
+   local sourcedir="$1"; shift
+   local builddir="$1"; shift
+
+   mkdir_if_missing "${builddir}" || _internal_fail "mkdir_if_missing"
+
+   local logfile
+   r_filepath_concat "${builddir}" "configure.log"
+   logfile="${RVAL}"
+
+   local rc
+
+   #
+   # IDE_SUPPORT would run `mulle-sde craft craftorder` at configure time,
+   # which is exactly the dependency resolution this test wants to observe.
+   # A craft sets MULLE_VIRTUAL_ROOT, which disables IDE_SUPPORT as well.
+   #
+   (
+      set +e
+      cd "${builddir}" || exit 1
+      cmake -S "${sourcedir}" -B . \
+            -DIDE_SUPPORT=OFF \
+            -DMULLE_TRACE_INCLUDE=ON \
+            "$@"
+   ) > "${logfile}" 2>&1
+   rc=$?
+
+   CONFIGURE_LOG="${logfile}"
+   RVAL="${rc}"
+   return 0
+}
+
+
+dump_log()
+{
+   local logfile="$1"
+
+   [ -f "${logfile}" ] || return 0
+
+   echo "----- ${logfile} -----" >&2
+   cat "${logfile}" >&2
+   echo "----- end of log -----" >&2
+}
+
+
+expect_configure_success()
+{
+   local rc="$1"
+   local what="$2"
+   local logfile="$3"
+
+   if [ "${rc}" -ne 0 ]
+   then
+      dump_log "${logfile}"
+      fail "${what}: configure was expected to succeed, but returned ${rc}"
+   fi
+}
+
+
+expect_configure_failure()
+{
+   local rc="$1"
+   local what="$2"
+   local logfile="$3"
+
+   if [ "${rc}" -eq 0 ]
+   then
+      dump_log "${logfile}"
+      fail "${what}: configure was expected to fail, but returned 0"
+   fi
+}
+
+
+expect_log_contains()
+{
+   local logfile="$1"
+   local needle="$2"
+   local what="$3"
+
+   if ! grep -q -F -e "${needle}" "${logfile}"
+   then
+      dump_log "${logfile}"
+      fail "${what}: \"${needle}\" was not found in ${logfile}"
+   fi
+}
+
+
+expect_log_absent()
+{
+   local logfile="$1"
+   local needle="$2"
+   local what="$3"
+
+   if grep -q -F -e "${needle}" "${logfile}"
+   then
+      dump_log "${logfile}"
+      fail "${what}: \"${needle}\" was unexpectedly found in ${logfile}"
+   fi
+}
+
+
+#
+# Adds an unconditional include( Dependencies) under include( Files), which
+# is the shape that broke the mulle-cc projects. Dependency resolution must
+# still not happen in the header and compile phase.
+#
+inject_stray_dependencies_include()
+{
+   local projectdir="$1"
+
+   local cmakelists
+
+   r_filepath_concat "${projectdir}" "CMakeLists.txt"
+   cmakelists="${RVAL}"
+
+   if ! grep -q -F -e "include( Files)" "${cmakelists}"
+   then
+      fail "CMakeLists.txt has no \"include( Files)\" to paste the stray include under"
+   fi
+
+   sed -e '/^include( Files)$/a\
+include( Dependencies)' "${cmakelists}" > "${cmakelists}.new" || exit 1
+   mv "${cmakelists}.new" "${cmakelists}" || exit 1
+}
+
+
+main()
+{
+   MULLE_SDE_FLAGS="$@"
+
+   _options_mini_main "$@" && set -x
+
+   local directory
+   r_make_tmp_directory || exit 1
+   directory="${RVAL}"
+
+   local librarydir
+   local executabledir
+   local straysrc
+
+   r_create_library "${directory}" "phaselib" || exit 1
+   librarydir="${RVAL}"
+
+   r_add_unresolvable_dependency "${librarydir}" || fail "Dependency add failed"
+
+   #
+   # sanity check: the dependency is really unresolvable, otherwise the
+   # test would pass for the wrong reason
+   #
+   if ! grep -q -F -e "NOSUCHLIB_LIBRARY was not found" \
+                     "${librarydir}/cmake/reflect/_Dependencies.cmake"
+   then
+      fail "The generated reflect for the unresolvable dependency was not found"
+   fi
+
+   log_info "----- #1 header phase must not resolve dependencies -----"
+
+   r_configure "${librarydir}" "${directory}/build-lib-header" \
+               -DMULLE_MAKE_PHASE=HEADERS
+   expect_configure_success "${RVAL}" "header phase" "${CONFIGURE_LOG}"
+   expect_log_absent "${CONFIGURE_LOG}" "NOSUCHLIB" "header phase"
+
+   log_info "----- #2 compile phase must not resolve dependencies -----"
+
+   r_configure "${librarydir}" "${directory}/build-lib-compile" \
+               -DMULLE_MAKE_PHASE=COMPILE
+   expect_configure_success "${RVAL}" "compile phase" "${CONFIGURE_LOG}"
+   expect_log_absent "${CONFIGURE_LOG}" "NOSUCHLIB" "compile phase"
+
+   log_info "----- #3 link phase must fail loudly -----"
+
+   r_configure "${librarydir}" "${directory}/build-lib-link" \
+               -DMULLE_MAKE_PHASE=LINK
+   expect_configure_failure "${RVAL}" "link phase" "${CONFIGURE_LOG}"
+   expect_log_contains "${CONFIGURE_LOG}" \
+                       "NOSUCHLIB_LIBRARY was not found" \
+                       "link phase"
+
+   log_info "----- #4 a plain configure is a link phase and must fail -----"
+
+   r_configure "${librarydir}" "${directory}/build-lib-plain"
+   expect_configure_failure "${RVAL}" "plain configure" "${CONFIGURE_LOG}"
+   expect_log_contains "${CONFIGURE_LOG}" \
+                       "NOSUCHLIB_LIBRARY was not found" \
+                       "plain configure"
+
+   log_info "----- #5 a stray include( Dependencies) must be harmless -----"
+
+   r_filepath_concat "${directory}" "stray"
+   straysrc="${RVAL}"
+   cp -R "${librarydir}" "${straysrc}" || exit 1
+
+   inject_stray_dependencies_include "${straysrc}"
+
+   r_configure "${straysrc}" "${directory}/build-stray-header" \
+               -DMULLE_MAKE_PHASE=HEADERS
+   expect_configure_success "${RVAL}" "header phase with stray include" "${CONFIGURE_LOG}"
+   expect_log_contains "${CONFIGURE_LOG}" \
+                       'skipped (no LINK_PHASE)' \
+                       "header phase with stray include"
+   expect_log_absent "${CONFIGURE_LOG}" "NOSUCHLIB" "header phase with stray include"
+
+   r_configure "${straysrc}" "${directory}/build-stray-compile" \
+               -DMULLE_MAKE_PHASE=COMPILE
+   expect_configure_success "${RVAL}" "compile phase with stray include" "${CONFIGURE_LOG}"
+   expect_log_contains "${CONFIGURE_LOG}" \
+                       'skipped (no LINK_PHASE)' \
+                       "compile phase with stray include"
+   expect_log_absent "${CONFIGURE_LOG}" "NOSUCHLIB" "compile phase with stray include"
+
+   r_configure "${straysrc}" "${directory}/build-stray-link" \
+               -DMULLE_MAKE_PHASE=LINK
+   expect_configure_failure "${RVAL}" "link phase with stray include" "${CONFIGURE_LOG}"
+   expect_log_contains "${CONFIGURE_LOG}" \
+                       "NOSUCHLIB_LIBRARY was not found" \
+                       "link phase with stray include"
+
+   log_info "----- #6 executables must survive the header phase too -----"
+
+   r_create_executable "${directory}" "phaseexe" || exit 1
+   executabledir="${RVAL}"
+
+   r_add_unresolvable_dependency "${executabledir}" || fail "Dependency add failed"
+
+   r_configure "${executabledir}" "${directory}/build-exe-header" \
+               -DMULLE_MAKE_PHASE=HEADERS
+   expect_configure_success "${RVAL}" "executable header phase" "${CONFIGURE_LOG}"
+   expect_log_contains "${CONFIGURE_LOG}" \
+                       'skipped (no LINK_PHASE)' \
+                       "executable header phase"
+   expect_log_absent "${CONFIGURE_LOG}" "NOSUCHLIB" "executable header phase"
+
+   log_info "----- ALL PASSED -----"
+
+   exekutor rmdir_safer "${directory}"
+}
+
+
+init()
+{
+   MULLE_SDE_EXTENSION_PATH="${PWD}/../../src:${MULLE_SDE_EXTENSION_PATH}"
+}
+
+init "$@"
+main "$@"

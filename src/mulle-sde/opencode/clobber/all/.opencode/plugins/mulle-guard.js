@@ -21,9 +21,9 @@ const RULES = [
   "   Use `mulle_search` (mulle-sde search) as the Google-like search over howto + api + docs.",
   "   Plain grep/glob are for everyday file work only, never for understanding code.",
   "2. READ FIRST. For a loose or random question use `mulle_search` (`mulle-sde search`,",
-  "   semantic over howto + api + docs; prefix howto: to restrict). For a known topic use",
-  "   `mulle_howto show <topic>` / `mulle-sde howto show <topic>`. There is almost always a",
-  "   command and a howto for what you are about to hand-roll. Don't guess, don't invent, don't hack.",
+  "   semantic over howto + api + docs; prefix howto: to restrict). For a howto, use",
+  "   `mulle_howto roles` -> `topics` -> `show`/`load` (`mulle-sde howto ...`). There is almost",
+  "   always a command and a howto for what you are about to hand-roll. Don't guess, don't invent, don't hack.",
   "3. TESTS ARE THEIR OWN PROJECT. Read `mulle-sde howto testing` before test work. Build/run",
   "   with `mulle-sde test craft` / `mulle-sde test run` / `mulle-sde retest`. Never bare `craft`.",
   "4. NEVER EDIT GENERATED FILES. README.md is built from `cola/*.bud` (mulle-readme-cms).",
@@ -42,8 +42,8 @@ const RULES = [
   "    `mulle_pointerarray_do` not malloc; `NSInteger`/`NSUInteger` not `int`/`uint64_t`;",
   "    observable properties; factory methods.",
   "11. BE EXEMPLARY. No cargo-culted patterns from other ecosystems. Match the project's conventions.",
-  "    Before editing: `mulle-sde env get PROJECT_DIALECT`, then",
-  "    `mulle-sde howto show --keyword styleguide --keyword <dialect>`.",
+  "    Before editing: `mulle-sde howto topics coder`, then `mulle-sde howto show",
+  "    --role coder --topic c-styleguide` (or `objc-styleguide`).",
 ].join("\n")
 
 function runMulle(argv, cwd) {
@@ -153,23 +153,34 @@ export default Plugin.define({
       editor.add({
         name: "mulle_howto",
         description:
-          "Read the project's mulle-sde howto knowledge base. `show` a known topic before " +
-          "implementing or answering; `list` to browse; `grep` for literal text. For loose or " +
-          "random terms use `mulle_search` instead (semantic; `howto apropos` is deprecated).",
+          "Read the project's mulle-sde howto knowledge base. Start from `roles` and `topics`, " +
+          "then `show` the one bundle you need before implementing or answering. `search` ranks " +
+          "bundles by keywords (`mulle-sde howto search`), `load` emits index+quirks+patterns in " +
+          "one call, and `grep` is for literal text.",
         input: {
           type: "object",
           properties: {
-            action: { type: "string", enum: ["list", "show", "grep"] },
-            name: { type: "string", description: "topic for action=show" },
-            query: { type: "string", description: "literal pattern for action=grep" },
+            action: { type: "string", enum: ["roles", "topics", "search", "show", "load", "list", "grep"] },
+            role: { type: "string", description: "role for action=topics/show/load" },
+            name: { type: "string", description: "topic for action=show/load" },
+            query: { type: "string", description: "words for action=search; literal pattern for action=grep" },
           },
           required: ["action"],
           additionalProperties: false,
         },
         async execute(input) {
+          const a = input.action
           let argv
-          if (input.action === "list") argv = ["howto", "list"]
-          else if (input.action === "show") argv = ["howto", "show", input.name ?? ""]
+          if (a === "list") argv = ["howto", "list"]
+          else if (a === "roles") argv = ["howto", "roles"]
+          else if (a === "topics") argv = ["howto", "topics", input.role ?? ""]
+          else if (a === "search") argv = ["howto", "search", input.query ?? ""]
+          else if (a === "load") argv = ["howto", "load", "--role", input.role ?? "", "--topic", input.name ?? ""]
+          else if (a === "show") {
+            argv = input.role
+              ? ["howto", "show", "--role", input.role, "--topic", input.name ?? ""]
+              : ["howto", "show", input.name ?? ""]
+          }
           else argv = ["howto", "grep", input.query ?? ""]
           return { content: await runMulle(argv, directory) }
         },
@@ -180,26 +191,27 @@ export default Plugin.define({
         description:
           "Discover the APIs/symbols/classes available from crafted dependencies (mulle-sde api). " +
           "Use for 'what APIs exist?' / 'how do I do X with the deps?'. " +
-          "Actions: list, cat (a doc by name), apropos (keyword search), symbols/functions/methods/classes.",
+          "Actions: list, cat (a doc by name), search (keyword search over API docs), symbols/functions/methods/classes/factories.",
         input: {
           type: "object",
           properties: {
             action: {
               type: "string",
-              enum: ["list", "cat", "apropos", "symbols", "functions", "methods", "classes"],
+              enum: ["list", "cat", "search", "symbols", "functions", "methods", "classes", "factories"],
             },
             name: { type: "string", description: "dependency/doc name for action=cat" },
-            query: { type: "string", description: "pattern/question for apropos" },
+            query: { type: "string", description: "search terms for action=search" },
           },
           required: ["action"],
           additionalProperties: false,
         },
         async execute(input) {
+          const a = input.action
           let argv
-          if (input.action === "list") argv = ["api", "list"]
-          else if (input.action === "cat") argv = ["api", "cat", input.name ?? ""]
-          else if (input.action === "apropos") argv = ["api", "apropos", input.query ?? ""]
-          else argv = ["api", input.action]
+          if (a === "list") argv = ["api", "list"]
+          else if (a === "cat") argv = ["api", "cat", input.name ?? ""]
+          else if (a === "search") argv = ["search", "--api", "--no-update", input.query ?? ""]
+          else argv = ["api", a]
           return { content: await runMulle(argv, directory) }
         },
       })

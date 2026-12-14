@@ -1,17 +1,19 @@
 # mulle-sde project
 
 This file is the project's facts and command map. Re-read it after a compaction
-instead of guessing. `mulle-sde howto` is the manual, `mulle-sde api` the API
+instead of guessing. `mulle-sde howto` is the manual (`roles`, `topics`, `show`,
+`load`), `mulle-sde search` finds docs by intent, `mulle-sde api` is the API
 reference, `mulle-sde code` finds code.
 
 ## Situation → command
 
 | If you need to ... | Run |
 | --- | --- |
-| which howto applies | `mulle-sde howto apropos "<words>"` |
-| list/read a howto | `mulle-sde howto list` / `mulle-sde howto show <role/topic>` |
-| the coding style | `mulle-sde howto show --keyword styleguide --keyword "$(mulle-sde env get PROJECT_DIALECT)"` |
-| find an API | `mulle-sde api apropos "<words>"`, `mulle-sde api cat <lib>` |
+| which howto applies | `mulle-sde howto roles`, then `mulle-sde howto topics <role>`; free-form: `mulle-sde howto search "<words>"` |
+| list/read a howto | `mulle-sde howto list` / `mulle-sde howto show --role <role> --topic <topic>` (`--file quirks` for one member) |
+| a whole howto bundle | `mulle-sde howto load --role <role> --topic <topic>` (index, quirks, patterns) |
+| the coding style | `mulle-sde howto show --role coder --topic c-styleguide` (`objc-styleguide` for ObjC; no C++ topic yet) |
+| find an API | `mulle-sde search --api "<words>"`, `mulle-sde api list`, `mulle-sde api cat <lib>` |
 | find a symbol | `mulle-sde code search <sym>` / `mulle-sde code symbol --dependencies` |
 | who calls it | `mulle-sde code callers <sym>` |
 | add a source file | `mulle-sde add src/foo.<ext>` (auto-reflects) |

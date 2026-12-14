@@ -50,9 +50,11 @@ asset/howto/coder/mulle-event/patterns.md
 loaded at runtime:
 
 ```bash
-mulle-sde howto load coder mulle-event
+mulle-sde howto roles
+mulle-sde howto topics coder
+mulle-sde howto load --role coder --topic mulle-event
 mulle-sde howto search "mulle-event quirks"
-mulle-sde api apropos "mulle-event"
+mulle-sde search --api "mulle-event"
 ```
 
 For a one-shot question without starting the TUI:
@@ -286,9 +288,9 @@ What the plugin does:
 - **`mulle_code`, `mulle_search`, `mulle_howto`, `mulle_api` tools** —
   structured wrappers over `mulle-sde code` (roam: grep/search/find/symbol/
   callers/callees/refs/map), `mulle-sde search` (Google-like over howto + api +
-  docs), `mulle-sde howto` (list/show/grep; `mulle_search` is preferred for
-  loose or random terms) and `mulle-sde api`
-  (list/cat/apropos/symbols/...). These are plain tools, not `bash` commands, so
+  docs), `mulle-sde howto` (roles/topics/search/show/load/list/grep;
+  `mulle_search` is preferred for loose or random terms) and `mulle-sde api`
+  (list/cat/search/symbols/...). These are plain tools, not `bash` commands, so
   they remain available even for agents whose `bash` is restricted.
 - **A `grep` description hint** — steers code questions to `mulle_code` and doc
   questions to `mulle_search`, without removing `grep`/`glob` (they stay fine

@@ -97,17 +97,30 @@ elseif( "${MULLE_PROJECT_TYPE}" STREQUAL "Library")
 
    include( Library)
 
-   # use LIBRARY_COMPILE_TARGET for compiler options
-   target_compile_definitions( "${LIBRARY_COMPILE_TARGET}" PUBLIC)
-   target_compile_options( "${LIBRARY_COMPILE_TARGET}" PUBLIC)
-   # use LIBRARY_LINK_TARGET for linker options
-   if( LINK_PHASE)
-      target_link_options( "${LIBRARY_LINK_TARGET}" PUBLIC)
+   #
+   # A library without sources (a header-only library, or one whose sources a
+   # platform gate cleared) becomes an INTERFACE library in Library.cmake. It
+   # has no compile or link target, so every target_*() below would abort the
+   # configure with `target "" is not built by this project`.
+   #
+   if( LIBRARY_COMPILE_TARGET)
+      # use LIBRARY_COMPILE_TARGET for compiler options
+      target_compile_definitions( "${LIBRARY_COMPILE_TARGET}" PUBLIC)
+      target_compile_options( "${LIBRARY_COMPILE_TARGET}" PUBLIC)
+      # use LIBRARY_LINK_TARGET for linker options
+      if( LINK_PHASE)
+         target_link_options( "${LIBRARY_LINK_TARGET}" PUBLIC)
+      endif()
    endif()
 
    include( InstallLibrary)
 
-   if( LINK_PHASE)
+   #
+   # FindPackageSupport and AllLoadSupport work on the properties and the
+   # archive of a real target (PUBLIC include dirs, WHOLE_ARCHIVE linking),
+   # which an INTERFACE library can not carry, so skip them for one.
+   #
+   if( LINK_PHASE AND LIBRARY_COMPILE_TARGET)
       #
       # In a mulle-sde build the headers are installed into the SDK, so this
       # path is only for plain cmake consumers

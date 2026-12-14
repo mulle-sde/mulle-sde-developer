@@ -27,8 +27,8 @@ Copilot should discover and load those bundles at runtime with:
 ```bash
 mulle-sde howto roles
 mulle-sde howto topics <role>
-mulle-sde howto apropos "<task words>"
-mulle-sde howto load <role> <topic>
+mulle-sde howto search "<task words>"
+mulle-sde howto load --role <role> --topic <topic>
 ```
 
 ## Intended usage

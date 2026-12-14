@@ -1,6 +1,6 @@
 ---
 date: 2026-09-06
-updated: 2026-11-13
+updated: 2026-12-11
 role: orchestrator
 topic: navigation
 member: index
@@ -17,7 +17,8 @@ keywords: api, code, symbol, lookup, search, grep, ctags, roam, head, navigation
   <name>` (roam over a local per-dependency cache, created on demand).
 - **Don't know the name** → `mulle-sde api grep` / `mulle-sde code grep` and
   narrow the output yourself with `grep` and `head`.
-- **Want documentation** → `mulle-sde api list`, `api cat`, `api apropos`.
+- **Want documentation** → `mulle-sde api list`, `api cat`, and
+  `mulle-sde search --api` for keyword search.
 - **About to change code** → `code callers`, `code callees`, `code preflight`.
 
 ## Output is a stream, not a pager
@@ -57,7 +58,7 @@ browsing symbol names across dependencies.
 
 ```bash
 mulle-sde api list
-mulle-sde api apropos "voice"
+mulle-sde search --api "voice"
 mulle-sde api grep voice | head
 mulle-sde code grep "createRenderQueue"
 mulle-sde code map

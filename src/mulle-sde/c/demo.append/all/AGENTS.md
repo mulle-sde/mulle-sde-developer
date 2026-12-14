@@ -14,7 +14,7 @@ keyword/function before `(`: `if( cond)`, `while( i < n)`. `return( expr);` but
 plain `return;`. Declare all locals at the top of the function (C89), one per
 line, sorted by name; initialize only when required. Columnar-align declarations
 and assignments. `case`/`goto` labels align with the block's opening brace.
-Full guide: `mulle-sde howto show sde/coder/c-styleguide`
+Full guide: `mulle-sde howto show --role coder --topic c-styleguide`
 
 ### Memory
 
